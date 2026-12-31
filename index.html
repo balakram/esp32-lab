@@ -101,6 +101,7 @@
     <div class="stat"><b>6</b> ESP32 boards</div>
     <div class="stat"><b>4</b> displays</div>
     <div class="stat"><b>1</b> capstone IoT system</div>
+    <div class="stat"><b>14</b> Pi 5 security labs</div>
   </div>
 </header>
 
@@ -134,6 +135,16 @@
 <div class="grid" id="grid"></div>
 
 <!-- what I left out -->
+<!-- RASPBERRY PI 5 SECURITY LAB -->
+<h2>Raspberry Pi 5 — Security Lab</h2>
+<div class="note">A home cybersecurity lab on your Pi 5 — learn penetration testing, digital forensics and blue-team defense the legitimate way: on your own kit and on deliberately vulnerable targets you host yourself. Tap any card for tools + setup.</div>
+<div class="no-legal" style="border-color:#27492f;background:#0d1a12">
+  <h3 style="color:var(--green)">✔ The one rule that keeps this legal</h3>
+  <p>Everything here is for <b>devices and networks you own</b>, or a lab/target you have <b>explicit written permission</b> to test. No scanning, sniffing, cracking or testing against anyone else — in India that falls under the IT Act, 2000. The right way to learn offense is to <b>run the targets yourself</b> (DVWA, OWASP Juice Shop, your own VMs) and to <b>defend</b> (blue-team / SOC). No credential theft, no persistence, no attacks on third parties.</p>
+  <p style="color:var(--dim)"><b>Hardware to add for the full lab:</b> an NVMe SSD + M.2 HAT, a 5″/7″ touchscreen, a UPS HAT, a USB Wi-Fi adapter with monitor mode + injection (for Wireless, S10), an RTL-SDR dongle + antenna (SDR, S12), and a PN532 NFC module (your RC522 covers the basics). You already have the Pi 5 kit and active cooler.</p>
+</div>
+<div class="grid" id="secgrid"></div>
+
 <h2>Not included — and why</h2>
 <div class="no-legal">
   <h3>⚠ The jammer / deauther / brute-force builds from those reels</h3>
@@ -563,13 +574,168 @@ P.forEach(p=>{
   grid.appendChild(el);
 });
 
+/* ---- Pi 5 security lab ---- */
+const SEC=[
+{id:"S1",ico:"🧰",tag:"Foundation",diff:2,keys:["setup","base","lab","docker","os","kali","isolated"],
+ title:"Build the Pi 5 Security Lab (start here)",
+ blurb:"The safe foundation everything else sits on: a 64-bit Pi, Docker for throwaway targets, and an isolated lab network so nothing you test can reach the real world.",
+ mini:["Pi 5 (No.1)","Docker","Isolated subnet"],
+ learn:["Headless Pi OS 64-bit setup","Docker for disposable targets","Isolating the lab from your real network"],
+ tools:["Raspberry Pi OS 64-bit (most stable on Pi 5)","Docker + docker-compose","Kali ARM64 only in a container/VM — not every Kali tool runs natively on Pi 5"],
+ how:["Flash Pi OS 64-bit (Raspberry Pi Imager), enable SSH.","<code>sudo apt update && sudo apt full-upgrade</code>, then install Docker.","Put the lab on its own subnet/VLAN (or behind the ESP32 NAT router, Project 25) so scans stay contained.","Run practice targets as containers, not on the host."],
+ warn:"Don't point any tool at the internet or at networks/devices you don't own. Keep the lab self-contained.",
+ level:"Pi-hole (Project 14) and Home Assistant (Project 15) can share the same Pi."},
+{id:"S2",ico:"🛰️",tag:"Recon",diff:1,keys:["nmap","scan","recon","network","arp","discovery","masscan"],
+ title:"Network Recon & Mapping (your own LAN)",
+ blurb:"Learn how hosts, ports and services are discovered — by mapping your own network and seeing it the way both a defender and an attacker would.",
+ mini:["Nmap","arp-scan","your LAN"],
+ learn:["Host discovery & port scanning","Service/version enumeration","Reading a network map"],
+ tools:["Nmap (+ NSE scripts)","arp-scan, netdiscover","masscan (lab only)"],
+ how:["<code>sudo apt install nmap arp-scan</code>","Ping-sweep your own subnet: <code>nmap -sn 192.168.1.0/24</code>","Service/version scan a host you own: <code>nmap -sV -sC 192.168.1.10</code>"],
+ warn:"Scan only your own subnet or a network you have written permission to test.",
+ level:"Feed findings into the vulnerability lab (S5)."},
+{id:"S3",ico:"🦈",tag:"Traffic",diff:2,keys:["wireshark","tcpdump","packet","pcap","traffic","analysis","tshark"],
+ title:"Packet Capture & Traffic Analysis",
+ blurb:"See what's actually on the wire: capture and dissect your own traffic, follow a TCP stream, and understand DNS/TLS/HTTP at the byte level.",
+ mini:["Wireshark","tcpdump","your traffic"],
+ learn:["Capture & display filters","Following streams","Plaintext vs encrypted"],
+ tools:["Wireshark / tshark","tcpdump"],
+ how:["<code>sudo apt install wireshark tcpdump</code>","Capture: <code>sudo tcpdump -i eth0 -w lab.pcap</code>","Open in Wireshark, filter (<code>http</code>, <code>dns</code>), Follow → TCP Stream.","Practice on sample pcaps from malware-traffic-analysis.net."],
+ warn:"Capture only traffic on networks/devices you own or are authorized to monitor.",
+ level:"Pairs with the ESP32 WiFi sniffer (Project 12)."},
+{id:"S4",ico:"🧃",tag:"Web",diff:2,keys:["web","owasp","dvwa","juice shop","xss","sqli","zap","burp","gobuster"],
+ title:"Web App Security Playground",
+ blurb:"The legitimate way to learn offensive web skills: attack deliberately vulnerable apps you run yourself, and watch the exploits land safely.",
+ mini:["DVWA / Juice Shop","OWASP ZAP","localhost only"],
+ learn:["OWASP Top 10 hands-on","SQLi, XSS, CSRF, broken auth","Using a proxy/scanner"],
+ tools:["Targets: OWASP Juice Shop, DVWA, WebGoat (Docker)","OWASP ZAP, Nikto, Gobuster, ffuf","sqlmap — against your own DVWA only"],
+ how:["Run a target: <code>docker run -d -p 3000:3000 bkimminich/juice-shop</code>","Point OWASP ZAP at <code>http://localhost:3000</code> and spider/scan.","Work the OWASP Top 10 challenges; confirm each fix."],
+ warn:"These techniques are for the vulnerable apps you host yourself — never against sites or APIs you don't own.",
+ level:"Then harden and re-test to watch the vuln disappear."},
+{id:"S5",ico:"🩺",tag:"VulnMgmt",diff:2,keys:["vulnerability","lynis","openvas","trivy","grype","cve","cvss","hardening","audit"],
+ title:"Vulnerability Assessment & Hardening",
+ blurb:"Find weaknesses and fix them: audit your own hosts and containers, score issues by CVSS, and confirm patches actually closed them.",
+ mini:["Lynis","Trivy/Grype","your hosts"],
+ learn:["CVE & CVSS basics","Config auditing & patch mgmt","Prioritising by risk"],
+ tools:["Lynis (hardening audit)","Trivy / Grype (image & container CVEs)","Greenbone/OpenVAS (heavy — maybe external), OpenSCAP"],
+ how:["<code>sudo apt install lynis</code> → <code>sudo lynis audit system</code>","Scan an image: <code>trivy image <name></code>","Patch, then re-scan to confirm."],
+ warn:"Assess only systems you own or are authorized to audit. OpenVAS is heavy on a Pi — run it on a stronger box if needed.",
+ level:"Log results to Grafana (Project 16) for a trend view."},
+{id:"S6",ico:"🛡️",tag:"Blue Team",diff:3,keys:["soc","wazuh","suricata","zeek","siem","ids","blue team","fail2ban","defense"],
+ title:"Blue Team / SOC Monitoring",
+ blurb:"The defender's side — and the most valuable skill set: detect intrusions, analyse logs, and respond. Learn attacks by catching them.",
+ mini:["Wazuh","Suricata","your lab"],
+ learn:["IDS/IPS & SIEM basics","Log analysis & threat hunting","Incident response workflow"],
+ tools:["Wazuh (SIEM/XDR)","Suricata, Zeek (network IDS)","Fail2ban, UFW, CrowdSec"],
+ how:["Harden the Pi: <code>sudo apt install ufw fail2ban</code>, enable UFW.","Run Suricata on your own traffic and watch alerts.","Deploy Wazuh single-node (or an agent to an external manager); build dashboards.","Replay an attack from your web lab (S4) and catch it here."],
+ warn:"Monitor only your own systems and networks.",
+ level:"The backbone of a 'learn offense by defending' loop with S2/S4."},
+{id:"S7",ico:"🔎",tag:"Forensics",diff:3,keys:["forensics","autopsy","volatility","sleuth kit","binwalk","recovery","memory","dd"],
+ title:"Digital Forensics",
+ blurb:"Recover deleted files, analyse memory and investigate a disk image — on lab evidence you create yourself, with proper hashing and chain-of-custody habits.",
+ mini:["Autopsy","Volatility 3","lab images"],
+ learn:["Disk imaging & hashing","File carving & recovery","Memory forensics, chain of custody"],
+ tools:["Autopsy + The Sleuth Kit","Volatility 3 (memory)","binwalk, ExifTool, Foremost, PhotoRec, dd"],
+ how:["Image your own test media: <code>sudo dd if=/dev/sdX of=case.img bs=4M</code>, then hash it.","Carve files: <code>foremost -i case.img -o out/</code>","Analyse a provided memory dump in Volatility 3."],
+ warn:"Work only on images/evidence you created for the lab or are authorized to examine — never someone else's data.",
+ level:"Pairs with malware analysis (S8)."},
+{id:"S8",ico:"🦠",tag:"Malware",diff:3,keys:["malware","yara","ghidra","static analysis","clamav","ioc","reverse engineering"],
+ title:"Malware Analysis (static & isolated)",
+ blurb:"Triage suspicious files the safe way: static analysis and signatures on the Pi, and anything that actually runs confined to a disposable VM.",
+ mini:["YARA","Ghidra","isolated VM"],
+ learn:["Static triage & file signatures","Writing YARA rules","Indicators of compromise"],
+ tools:["strings, file, binwalk, CAPA","YARA, ClamAV","Ghidra (if it runs well enough; else a PC)"],
+ how:["Static only on the Pi: <code>strings</code>, <code>file</code>, hashes, YARA scans.","Write a YARA rule for a family trait and test it.","Execute samples ONLY in a disposable, network-isolated VM — ideally a separate machine, never the Pi host."],
+ warn:"Never run live malware on the Pi host or your real network. Detonation goes in a throwaway isolated VM only.",
+ level:"Hand IOCs to your SOC lab (S6) to build detections."},
+{id:"S9",ico:"🕵️",tag:"OSINT",diff:2,keys:["osint","theharvester","spiderfoot","sherlock","recon-ng","footprint","metadata"],
+ title:"OSINT & Digital Footprint",
+ blurb:"Gather public information methodically — best practised on your own domain and footprint to see what you're exposing.",
+ mini:["theHarvester","SpiderFoot","your domain"],
+ learn:["Domain & DNS intelligence","Metadata analysis","Assessing your own exposure"],
+ tools:["theHarvester, Recon-ng","SpiderFoot","Sherlock, ExifTool"],
+ how:["Map your own domain: <code>theHarvester -d yourdomain.com -b all</code>","Run SpiderFoot against your own assets.","Strip metadata from your own files with ExifTool."],
+ warn:"Respect privacy, platform terms and the law. Don't build profiles of private individuals.",
+ level:"Use findings to shrink your own attack surface (S5)."},
+{id:"S10",ico:"📡",tag:"Wireless",diff:3,keys:["wireless","wifi","aircrack","kismet","wpa2","wpa3","monitor mode","rogue ap"],
+ title:"Wireless Security (your own AP)",
+ blurb:"Understand Wi-Fi security by auditing your own access point: capture a handshake you generate, analyse WPA2/WPA3, and detect rogue APs.",
+ mini:["Kismet","aircrack-ng","monitor-mode adapter"],
+ learn:["Wi-Fi architecture & WPA2/WPA3","Handshake capture & analysis","Rogue-AP / WIDS detection"],
+ tools:["Kismet, Wireshark","aircrack-ng, hcxdumptool","hostapd, iw"],
+ how:["Needs a USB Wi-Fi adapter with monitor mode + injection (the Pi's built-in radio can't).","Stand up a test AP with hostapd, connect your own device, capture the handshake you create.","Run a wordlist against your OWN known key as an exercise.","Use Kismet to spot rogue APs nearby."],
+ warn:"Your own network, or one you have written permission to test — nothing else. Unauthorized Wi-Fi attacks are illegal in India.",
+ level:"The legit embedded cousin is the ESP32 WiFi analyzer (Project 05)."},
+{id:"S11",ico:"🔵",tag:"Bluetooth",diff:2,keys:["bluetooth","ble","bluez","btmon","gatt","pairing"],
+ title:"Bluetooth / BLE Analysis",
+ blurb:"Explore Bluetooth security on your own devices: enumerate services, sniff GATT, and understand pairing and privacy.",
+ mini:["BlueZ","btmon","your devices"],
+ learn:["BLE discovery & enumeration","GATT protocol","Pairing security & privacy"],
+ tools:["BlueZ / bluetoothctl","btmon","Wireshark (BT)"],
+ how:["<code>bluetoothctl</code> → scan on, enumerate your own devices.","Capture HCI with btmon and open in Wireshark.","Map a device's GATT services/characteristics."],
+ warn:"Only your own Bluetooth devices.",
+ level:"Pairs with the ESP32 BLE scanner (Project 24)."},
+{id:"S12",ico:"📻",tag:"SDR",diff:2,keys:["sdr","rtl-sdr","radio","gnuradio","rf","spectrum","rtl_433"],
+ title:"SDR / Radio (receive-only)",
+ blurb:"Listen to the radio spectrum with a cheap SDR: visualise signals, decode your own 433 MHz sensors, and learn RF — strictly receive-only.",
+ mini:["RTL-SDR (buy)","GNU Radio","RX only"],
+ learn:["RF fundamentals & modulation","Spectrum visualisation","Decoding simple protocols"],
+ tools:["RTL-SDR dongle + antenna","GNU Radio, SDR++","rtl_433, rtl_power"],
+ how:["Plug in the RTL-SDR; <code>sudo apt install rtl-sdr gqrx-sdr</code>.","Visualise the spectrum; tune to broadcast FM to confirm it works.","Decode your own 433 MHz sensors with rtl_433."],
+ warn:"Receive only. Follow India's WPC/spectrum rules — don't transmit, and don't decode others' private communications.",
+ level:"The embedded version is RTL_433 on ESP32 (Project 28)."},
+{id:"S13",ico:"🪪",tag:"RFID / IoT",diff:3,keys:["rfid","nfc","pn532","firmware","uart","openocd","iot","binwalk","ndef"],
+ title:"RFID/NFC & IoT Firmware Research",
+ blurb:"Two linked tracks: read and understand your own NFC tags, and pull apart IoT firmware with UART, JTAG and binwalk — tying straight into your ESP32 bench.",
+ mini:["RC522 / PN532","binwalk","your own gear"],
+ learn:["NFC/NDEF basics","Firmware extraction & analysis","UART/SPI/I2C & secure boot"],
+ tools:["PN532 (or your RC522, Project 08) for NFC","binwalk, Ghidra","OpenOCD, GDB, UART tools"],
+ how:["Read your own tags and parse NDEF records.","Extract a firmware image you own: <code>binwalk -e firmware.bin</code>","Get a UART console on your own device; debug with OpenOCD (Project 27)."],
+ warn:"Don't clone credentials or bypass access-control systems you don't own. Research only your own hardware.",
+ level:"Flows into ESP32 flashing (Project 04) and JTAG (Project 27)."},
+{id:"S14",ico:"📊",tag:"Dashboard",diff:3,keys:["dashboard","cyberpi","web","status","monitoring","reports"],
+ title:"CYBERPI Dashboard (design)",
+ blurb:"One web dashboard on the touchscreen tying it together — built safely: status and reports, authenticated, with confirmations, never a raw web shell.",
+ mini:["Touchscreen","Auth + logs","read-mostly"],
+ learn:["Safe dashboard architecture","System telemetry (CPU/temp/net)","Auth, audit logs, confirmations"],
+ tools:["A small web app (Flask/FastAPI) + reverse proxy","Metrics via psutil or node_exporter + Grafana","PDF report export"],
+ how:["Show live CPU/RAM/temp/battery/network and scan history.","Require login + role-based access; log every action.","Gate any security action behind an explicit confirmation + an allowlist of authorized targets.","Never expose arbitrary shell commands — run only vetted, parameterised tasks."],
+ warn:"A dashboard that runs security tools is dangerous if exposed. Keep it on the lab network, authenticated, with an authorized-target allowlist and audit logs.",
+ level:"Builds on Grafana (Project 16) for the telemetry panels."},
+];
+function buildSecCard(p){
+  const el=document.createElement("div");
+  el.className="card";
+  el.innerHTML=`
+    <div class="card-top">
+      <div class="card-h">
+        <div class="ico">${p.ico}</div>
+        <div class="tt"><div class="tag">${p.id} · ${p.tag}</div><h3>${p.title}</h3></div>
+        <div class="pill ${dcl[p.diff]}">${dtx[p.diff]}</div>
+      </div>
+      <div class="blurb">${p.blurb}</div>
+      <div class="mini">${p.mini.map(m=>`<span>${m}</span>`).join("")}</div>
+    </div>
+    <div class="expand"><div class="exp-in">
+      <h4>What you'll learn</h4><ul>${p.learn.map(x=>`<li>${x}</li>`).join("")}</ul>
+      <h4>Core tools</h4><ul>${p.tools.map(x=>`<li>${x}</li>`).join("")}</ul>
+      <h4>How to run it</h4><ul>${p.how.map(x=>`<li>${x}</li>`).join("")}</ul>
+      ${p.warn?`<div class="warnbox">⚠ ${p.warn}</div>`:""}
+      <h4>Goes well with</h4><div class="lvl">${p.level}</div>
+    </div></div>`;
+  el.querySelector(".card-top").addEventListener("click",()=>el.classList.toggle("open"));
+  return el;
+}
+const secgrid=document.getElementById("secgrid");
+SEC.forEach(p=>secgrid.appendChild(buildSecCard(p)));
+
 /* gaps */
 document.getElementById("gaps").innerHTML =
   "<ul style='padding-left:17px;margin:0'>"+GAPS.map(g=>`<li style="margin:5px 0"><b style="color:var(--txt)">${g[0]}</b> — ${g[1]}</li>`).join("")+"</ul>";
 
 /* filters */
 let fPart="all", fDiff="all", fText="";
-const cards=[...document.querySelectorAll(".card")];
+const cards=[...document.querySelectorAll("#grid .card")];
 function apply(){
   let n=0;
   cards.forEach(c=>{
