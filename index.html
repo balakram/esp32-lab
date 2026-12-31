@@ -96,7 +96,7 @@
   <h1>BALAKRAM'S EMBEDDED &amp; IoT LAB <span class="blink">▓</span></h1>
   <div class="sub">A build roadmap for your ESP32 / ESP32-S3 / Raspberry Pi 5 bench — every project mapped to parts you already own, with difficulty, what you learn, libraries and wiring. Inspired by the handheld "cyberdeck" aesthetic from <code>@esp32_tools</code>, but every build here is legal to operate in India.</div>
   <div class="stats">
-    <div class="stat"><b>18</b> projects</div>
+    <div class="stat"><b>31</b> projects</div>
     <div class="stat"><b>38</b> parts owned</div>
     <div class="stat"><b>6</b> ESP32 boards</div>
     <div class="stat"><b>4</b> displays</div>
@@ -139,6 +139,7 @@
   <h3>⚠ The jammer / deauther / brute-force builds from those reels</h3>
   <p>Four of the five reels (<span class="kbd">Bluetooth Jammer</span>, <span class="kbd">BWifiKill deauther</span>, the <span class="kbd">hidden bag jammer</span>, and the <span class="kbd">brute-force passcode cyberdeck</span>) are wireless <em>attack</em> tools. Operating an RF jammer by a private person is banned in India (Indian Telegraph Act + WPC spectrum rules), and deauth / unauthorised-access tools fall under the IT Act, 2000. So I haven't included build steps for those.</p>
   <p>They look amazing because of the <em>hardware</em>, not the attack — handheld case, TFT menu GUI, RF module, battery. Every bit of that skill is in the legal builds above: <b>Project 01</b> gives you the same cyberdeck + GUI, <b>Project 05</b> is the WiFi <em>analyzer</em> (passive scan, no deauth), and <b>Project 06</b> uses <em>both</em> your nRF24L01+PA+LNA modules the right way — as a real long-range radio link.</p>
+  <p>Same call on the <span class="kbd">HexSecTeam "32 ESP32 Hacking Projects"</span> list: the Marauder, Bruce, GhostESP, EvilPortal, WiFiDuck (BadUSB), BLE-spam and deauther builds are out for the same reason. The genuinely useful engineering from that list — ESP-NOW messaging, logic analyzer, bus explorer, WireGuard, WiFi-CSI sensing, BLE scanning, NAT router, TLS certs, JTAG debugging and receive-only RF — is added above as <b>Projects 19–31</b>.</p>
 </div>
 
 <!-- gaps -->
@@ -368,6 +369,156 @@ const P = [
   wire:["WiFi nodes → MQTT on the Pi directly.","Far/no-WiFi nodes → nRF24 link (No.6) to one ESP32 'gateway' that bridges to MQTT."],
   level:"Add rules: if DS18B20 > 32°C → relay fan ON + WS2812 red; RFID tap → unlock + log to Grafana. That's a real IoT system."
 },
+/* ---------- ADDED FROM THE "32 ESP32" LIST — legal builds ---------- */
+{
+  id:"19", ico:"✉️", title:"ESP-NOW Off-Grid Messenger", tag:"Wireless",
+  diff:2, parts:["esp32","tft"], keys:["esp-now","mesh","messenger","off-grid","chat","text","wireless"],
+  blurb:"Text between two or more of your ESP32s with no WiFi router and no internet — ESP-NOW is Espressif's built-in low-power radio. The legal, zero-extra-hardware cousin of the nRF24 link.",
+  mini:["2× ESP32","OLED/TFT each","No router"],
+  learn:["ESP-NOW peering & MAC addressing","Broadcast vs unicast messages","Low-power radio comms"],
+  parts_used:"2× ESP32 (No.2/3/4/5) · OLED (No.15/16) or TFT (No.14) per node",
+  libs:["Core <code>esp_now.h</code> + <code>WiFi.h</code>","<code>U8g2</code> / <code>TFT_eSPI</code> for the screen"],
+  wire:["Radio is on-chip — just wire a display to each node."],
+  level:"Grow it into a small mesh with store-and-forward so nodes relay for each other."
+},
+{
+  id:"20", ico:"📟", title:"ESP32 Logic Analyzer", tag:"Tools",
+  diff:2, parts:["esp32"], keys:["logic analyzer","signal","capture","debug","sigrok","timing","pulseview"],
+  blurb:"Turn an ESP32 into a multi-channel digital signal capture tool — watch I2C/SPI/UART lines on your own circuits and debug timing. One of the most useful things on a bench.",
+  mini:["ESP32 (No.2/4)","Jumpers (No.32)"],
+  learn:["Sampling digital signals fast","Streaming captures to a PC","Reading protocol timing"],
+  parts_used:"Any ESP32 (No.2/3/4) · male-male jumpers (No.32)",
+  libs:["<code>esp32-logic-analyzer</code> firmware (sigrok-compatible)","<code>PulseView</code> on the PC to view"],
+  wire:["Connect ESP32 GPIOs to the signal lines to watch; share GND."],
+  warn:"Keep probed signals at 3.3V logic — don't feed 5V lines straight into GPIOs.",
+  level:"Decode I2C/SPI frames in PulseView while building the sensor projects."
+},
+{
+  id:"21", ico:"🏴", title:"Bus Explorer / Bit Pirate (web CLI)", tag:"Tools",
+  diff:2, parts:["esp32"], keys:["bit pirate","bus pirate","i2c","spi","uart","jtag","cli","debug","bringup"],
+  blurb:"A bench tool with a browser CLI: scan and talk to I2C/SPI/UART devices, probe unknown chips, and poke buses — perfect for bringing up a new module before you write real firmware.",
+  mini:["ESP32 (No.3/4)","Jumpers"],
+  learn:["Interactive bus scanning","Finding unknown I2C addresses","Browser-served device UI"],
+  parts_used:"ESP32-S3 (No.3) or ESP32 (No.4) · jumpers (No.31/32)",
+  libs:["<code>ESP32-Bit-Pirate</code> firmware (web CLI)"],
+  wire:["Wire the target's I2C/SPI/UART pins to the ESP32; common GND."],
+  level:"Use it to find the I2C address of your OLEDs, RTC and MAX30102 in seconds."
+},
+{
+  id:"22", ico:"🔒", title:"ESP32 WireGuard VPN Node", tag:"IoT",
+  diff:3, parts:["esp32","pi"], keys:["wireguard","vpn","tunnel","encrypted","secure","network"],
+  blurb:"Give an ESP32 its own encrypted WireGuard tunnel so a remote sensor node can report home securely over the internet. Real applied cryptography on a microcontroller.",
+  mini:["ESP32","WG server (Pi 5)"],
+  learn:["WireGuard keys & handshakes","Why secure time (NTP) matters","Tunneling MQTT/HTTP over VPN"],
+  parts_used:"Any ESP32 (No.2/3/4) + a WireGuard endpoint (your Pi 5 can host it)",
+  libs:["<code>WireGuard-ESP32-Arduino</code> (ciniml)","<code>NTPClient</code> (handshakes need correct time)"],
+  wire:["Network only."],
+  level:"Host the WG server on your Pi 5 (No.14/15) so field nodes tunnel back to base."
+},
+{
+  id:"23", ico:"🚶", title:"WiFi Motion Sensing (ESP-CSI)", tag:"Sensors",
+  diff:3, parts:["esp32"], keys:["csi","motion","presence","sensing","wifi","radar","research"],
+  blurb:"Detect movement and presence in a room from WiFi signal reflections — no camera, no PIR. Espressif's Channel State Information turns the ESP32 into a crude motion radar. Genuinely research-grade.",
+  mini:["2× ESP32","No extra parts"],
+  learn:["What WiFi CSI is","TX/RX node pairing","Reading motion from signal variance"],
+  parts_used:"2× ESP32 (No.2/3/4) — one transmitter, one receiver",
+  libs:["<code>esp-csi</code> (Espressif official)","Python plotting on the PC for the live graph"],
+  wire:["Network only — two boards talking over WiFi."],
+  level:"Feed 'motion detected' events into Home Assistant on the Pi 5 (No.15)."
+},
+{
+  id:"24", ico:"📲", title:"BLE Scanner / Beacon Logger", tag:"Wireless",
+  diff:1, parts:["esp32","tft"], keys:["ble","bluetooth","scanner","beacon","rssi","collector","passive"],
+  blurb:"Passively list nearby Bluetooth LE devices — name, address, signal strength — and log beacons over time. Pure listening: the legit, passive side of BLE work.",
+  mini:["ESP32 (No.2/4)","OLED/TFT","SD (No.25)"],
+  learn:["BLE scanning (NimBLE)","RSSI → distance intuition","Timestamped SD logging"],
+  parts_used:"Any ESP32 (No.2/3/4) · OLED (No.15/16) · SD reader (No.25) · RTC (No.23)",
+  libs:["<code>NimBLE-Arduino</code> (lightweight BLE)","<code>SD</code>, <code>RTClib</code>"],
+  wire:["Radio on-chip; display on I2C, SD on SPI."],
+  warn:"Keep it to scanning/logging — no spam, no spoofing, no connecting to devices you don't own.",
+  level:"Pair with the WiFi analyzer (Project 05) for a dual 2.4GHz environment monitor."
+},
+{
+  id:"25", ico:"🌐", title:"ESP32 NAT Router / Travel Firewall", tag:"IoT",
+  diff:2, parts:["esp32"], keys:["nat","router","firewall","network","isolation","wifi","dhcp","segmentation"],
+  blurb:"Turn one ESP32 into a tiny WiFi router that NATs an isolated network — great for sandboxing your IoT gadgets off your main LAN, or as a travel router.",
+  mini:["ESP32 (No.2/4)"],
+  learn:["NAT, DHCP and AP+STA mode","Network isolation / segmentation","Why IoT devices belong on their own subnet"],
+  parts_used:"Any ESP32 (No.2/3/4)",
+  libs:["<code>esp32_nat_router</code> (martin-ger)"],
+  wire:["None — software build."],
+  level:"Put all your ESP32 IoT nodes behind it, firewalled off your main network."
+},
+{
+  id:"26", ico:"🪪", title:"TLS / Secure Certificate Manager", tag:"IoT",
+  diff:3, parts:["esp32","pi"], keys:["tls","certificate","pki","secure","mqtts","https","mtls"],
+  blurb:"Do IoT the right way: store device certificates and talk to your broker/server over proper TLS (MQTTS/HTTPS) with mutual auth — the difference between a toy and a deployable device.",
+  mini:["ESP32","Your CA / Pi 5"],
+  learn:["Device certs & mutual TLS","Secure element / NVS storage","MQTTS to your broker"],
+  parts_used:"Any ESP32 (No.2/3/4) + the Pi 5 broker (No.15)",
+  libs:["<code>esp_secure_cert_mgr</code> (Espressif)","<code>WiFiClientSecure</code>, <code>PubSubClient</code>"],
+  wire:["Network only."],
+  level:"Secure every node that reports into your capstone mesh (Project 18)."
+},
+{
+  id:"27", ico:"🐞", title:"JTAG / SWD Debugging (OpenOCD + GDB)", tag:"Tools",
+  diff:3, parts:["esp32"], keys:["jtag","swd","openocd","debug","cmsis-dap","gdb","breakpoint"],
+  blurb:"Step beyond print-debugging: use OpenOCD + GDB to set breakpoints and inspect memory on the ESP32-S3 (built-in JTAG), or turn an ESP32 into a wireless CMSIS-DAP probe for other ARM targets.",
+  mini:["ESP32-S3 (No.3)","Jumpers"],
+  learn:["JTAG/SWD basics","OpenOCD + GDB workflow","Hardware breakpoints & watchpoints"],
+  parts_used:"ESP32-S3 DevKit (No.3, has built-in USB-JTAG) · jumpers for external targets",
+  libs:["<code>OpenOCD</code> (esp32 build)","<code>wireless-esp8266-dap</code> / CMSIS-DAP firmware for other chips"],
+  wire:["S3 JTAG is over its USB port — no wiring. External SWD target: TCK/TMS/TDI/TDO/GND."],
+  level:"Debug your cyberdeck firmware (Project 01) live instead of guessing with Serial.print."
+},
+{
+  id:"28", ico:"📻", title:"433 MHz Sensor Decoder (RTL_433) · needs a part", tag:"Wireless",
+  diff:2, parts:["esp32"], keys:["433","rtl_433","rf","sensor","receive","decode","weather","ism"],
+  blurb:"Receive-only RF: decode the 433 MHz chatter from your own weather stations, doorbells and temp sensors, and log it. Listening on ISM 433 is fine — this never transmits.",
+  mini:["ESP32","433MHz RX (buy)"],
+  learn:["433 MHz OOK/ASK decoding","Receive-only RF etiquette","Parsing sensor protocols"],
+  parts_used:"Any ESP32 (No.2/3/4) + a 433 MHz receiver module (RXB6 / superheterodyne — NOT owned)",
+  libs:["<code>rtl_433_ESP</code> (NorthernMan54)"],
+  wire:["RX module DATA → GPIO, VCC 3.3–5V, GND; a ~17cm wire antenna."],
+  warn:"Receive only. Don't transmit or replay on 433 to operate devices that aren't yours.",
+  level:"Log your home sensors into Grafana on the Pi 5 (Project 16)."
+},
+{
+  id:"29", ico:"📺", title:"IR Remote Capture & Replay · needs a part", tag:"Tools",
+  diff:1, parts:["esp32"], keys:["ir","infrared","remote","capture","replay","tv","nec","universal"],
+  blurb:"Record the codes from your own TV/AC remotes and play them back — a universal remote, or WiFi control of your living-room devices.",
+  mini:["ESP32","IR LED + RX (buy)"],
+  learn:["IR protocols (NEC/RC5)","Capture then retransmit","Web control of IR devices"],
+  parts_used:"Any ESP32 (No.2/3/4) + IR receiver (TSOP) + IR LED + a transistor/resistor (NOT owned)",
+  libs:["<code>IRremoteESP8266</code> (works on ESP32)"],
+  wire:["IR RX OUT → GPIO; IR LED → GPIO via transistor + resistor; share GND."],
+  warn:"For your own appliances only.",
+  level:"Expose it as a Home Assistant remote so the Pi 5 can control the TV."
+},
+{
+  id:"30", ico:"🚗", title:"CAN Bus Analyzer (ESP32RET) · needs a part", tag:"Tools",
+  diff:3, parts:["esp32"], keys:["can","canbus","obd","reverse engineering","vehicle","esp32ret","twai"],
+  blurb:"Sniff and analyse CAN bus traffic — your own car's OBD-II port or a bench CAN project. The ESP32's built-in CAN (TWAI) controller just needs a transceiver.",
+  mini:["ESP32","CAN transceiver (buy)"],
+  learn:["CAN framing & arbitration","Using the ESP32 TWAI controller","Reading OBD-II / bench buses"],
+  parts_used:"Any ESP32 (No.2/3/4) + SN65HVD230 CAN transceiver (NOT owned)",
+  libs:["<code>ESP32RET</code> (collin80) / <code>ESP32-TWAI-CAN</code>"],
+  wire:["ESP32 TX/RX → transceiver; transceiver CANH/CANL → the bus; 120Ω termination."],
+  warn:"Only probe vehicles/equipment you own; don't inject frames on a live vehicle bus you don't control.",
+  level:"Log and graph your own car's sensor PIDs."
+},
+{
+  id:"31", ico:"📷", title:"ESP32-CAM WiFi Camera / Vision Node · needs a part", tag:"IoT",
+  diff:2, parts:["esp32","pi"], keys:["camera","esp32-cam","stream","vision","mjpeg","snapshot","ov2640"],
+  blurb:"A WiFi camera you can stream to a browser or feed into simple vision projects (motion snapshot, QR read). Needs a camera-equipped board.",
+  mini:["ESP32-CAM (buy)"],
+  learn:["Camera init & MJPEG streaming","WiFi video over a browser","Motion-triggered capture"],
+  parts_used:"An ESP32-CAM board or OV2640 camera module (NOT owned) — your dev boards have no camera",
+  libs:["<code>esp32-camera</code> (Espressif) / CameraWebServer example"],
+  wire:["Camera ribbon seats into the ESP32-CAM; program via a USB-TTL adapter."],
+  warn:"Point cameras only at your own space; respect others' privacy.",
+  level:"Stream into Home Assistant on the Pi 5 (Project 15) as a security cam."
+},
 ];
 
 const GAPS = [
@@ -376,6 +527,10 @@ const GAPS = [
   ["USB-to-TTL adapter (CP2102 / CH340)","Required to flash your 3 bare WROOM-32 modules (No.2) — Project 04."],
   ["A sensible LiPo (500–1000mAh)","Your 200mAh cell (No.28) is too small to safely charge at the TP4056's 1A — Project 01."],
   ["Small passive buzzer + a few 10µF/100nF caps","Buzzer for access-control feedback; caps to stabilise the nRF24 PA+LNA (No.22) on TX."],
+  ["433 MHz receiver module (RXB6 / superheterodyne)","Receive-only decoding of your own 433 MHz sensors — Project 28."],
+  ["IR LED + IR receiver (TSOP) + a transistor","Capture and replay your own TV/AC remotes — Project 29."],
+  ["CAN transceiver (SN65HVD230)","CAN bus / OBD-II analysis on your own vehicle or bench — Project 30."],
+  ["ESP32-CAM board or OV2640 camera","WiFi camera and simple vision projects — Project 31."],
 ];
 
 /* ---- render ---- */
