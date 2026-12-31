@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Balakram's Embedded & IoT Lab</title>
+<style>
+  :root{
+    --bg:#0a0e12; --panel:#121820; --panel2:#0e141b; --line:#1e2a36;
+    --txt:#d7e3ee; --dim:#7f94a8; --cyan:#35e0d8; --amber:#ffb347;
+    --red:#ff5d6c; --green:#5ddf8f; --violet:#9b8cff; --blue:#4db6ff;
+    --mono:'DejaVu Sans Mono',ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:
+      radial-gradient(1200px 600px at 80% -10%,#0f2430 0%,transparent 60%),
+      radial-gradient(900px 500px at -10% 110%,#161033 0%,transparent 55%),
+      var(--bg);
+    color:var(--txt);font-family:var(--mono);line-height:1.5;-webkit-font-smoothing:antialiased}
+  a{color:var(--cyan)}
+  .wrap{max-width:1180px;margin:0 auto;padding:26px 18px 80px}
+  header{border:1px solid var(--line);border-radius:14px;padding:22px 22px 18px;
+    background:linear-gradient(180deg,#121a23,#0c1219);position:relative;overflow:hidden}
+  header::before{content:"";position:absolute;inset:0;background:
+    repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(53,224,216,.03) 3px,rgba(53,224,216,.03) 4px);pointer-events:none}
+  h1{margin:0;font-size:26px;letter-spacing:.5px}
+  h1 .blink{color:var(--cyan);animation:blink 1.2s steps(2) infinite}
+  @keyframes blink{50%{opacity:.25}}
+  .sub{color:var(--dim);font-size:13px;margin-top:6px;max-width:820px}
+  .stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .stat{border:1px solid var(--line);border-radius:9px;padding:7px 12px;background:var(--panel2);font-size:12px}
+  .stat b{color:var(--cyan);font-size:15px}
+  h2{font-size:15px;letter-spacing:1px;color:var(--amber);text-transform:uppercase;
+    margin:34px 0 4px;border-bottom:1px dashed var(--line);padding-bottom:8px}
+  .note{font-size:12.5px;color:var(--dim);margin:4px 0 14px}
+
+  /* controls */
+  .controls{position:sticky;top:0;z-index:5;background:rgba(10,14,18,.92);
+    backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:12px;
+    padding:12px;margin:22px 0 10px}
+  .ctl-row{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+  .ctl-lbl{font-size:11px;color:var(--dim);margin-right:4px;min-width:74px}
+  .chip{border:1px solid var(--line);background:var(--panel2);color:var(--dim);
+    font-family:var(--mono);font-size:11.5px;padding:5px 10px;border-radius:20px;cursor:pointer;transition:.15s}
+  .chip:hover{border-color:var(--cyan);color:var(--txt)}
+  .chip.on{background:var(--cyan);color:#04211f;border-color:var(--cyan);font-weight:bold}
+  .chip.diff.on{background:var(--amber);color:#2a1800;border-color:var(--amber)}
+  #search{flex:1;min-width:160px;background:var(--panel2);border:1px solid var(--line);
+    color:var(--txt);font-family:var(--mono);font-size:13px;padding:7px 11px;border-radius:8px}
+  #search:focus{outline:none;border-color:var(--cyan)}
+  .count{font-size:11.5px;color:var(--dim);margin-left:auto}
+
+  /* cards */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;margin-top:14px}
+  .card{border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,var(--panel),var(--panel2));
+    overflow:hidden;display:flex;flex-direction:column;transition:.18s}
+  .card:hover{border-color:#2d4154;transform:translateY(-2px)}
+  .card.hide{display:none}
+  .card-top{padding:14px 15px 10px;cursor:pointer}
+  .card-h{display:flex;align-items:flex-start;gap:10px}
+  .ico{font-size:22px;line-height:1}
+  .tt{flex:1}
+  .tt h3{margin:0;font-size:15px;color:var(--txt)}
+  .tt .tag{font-size:10.5px;color:var(--cyan);letter-spacing:.5px;text-transform:uppercase}
+  .pill{font-size:10px;padding:3px 8px;border-radius:12px;white-space:nowrap;border:1px solid}
+  .d1{color:var(--green);border-color:#27492f;background:#0d1a12}
+  .d2{color:var(--amber);border-color:#4a3a1c;background:#1a140a}
+  .d3{color:var(--red);border-color:#4a2026;background:#1a0d10}
+  .blurb{font-size:12.5px;color:var(--dim);margin:10px 0 0}
+  .mini{display:flex;flex-wrap:wrap;gap:5px;margin-top:11px}
+  .mini span{font-size:10px;color:var(--dim);border:1px solid var(--line);padding:2px 7px;border-radius:5px;background:#0b1118}
+  .expand{max-height:0;overflow:hidden;transition:max-height .35s ease;border-top:0 solid var(--line)}
+  .card.open .expand{max-height:1400px;border-top:1px solid var(--line)}
+  .exp-in{padding:13px 15px 16px}
+  .exp-in h4{margin:12px 0 5px;font-size:11px;letter-spacing:.8px;color:var(--violet);text-transform:uppercase}
+  .exp-in h4:first-child{margin-top:0}
+  .exp-in ul{margin:4px 0;padding-left:17px}
+  .exp-in li{font-size:12.3px;margin:3px 0}
+  .exp-in p{font-size:12.3px;margin:4px 0}
+  code{background:#0b1218;border:1px solid var(--line);padding:1px 5px;border-radius:4px;font-size:11.5px;color:var(--cyan)}
+  .warnbox{border:1px solid #4a2026;background:#160c0e;border-radius:8px;padding:9px 11px;font-size:12px;color:#ffb3ba;margin-top:10px}
+  .lvl{border-left:2px solid var(--amber);padding-left:10px;font-size:12.3px;color:var(--dim);margin-top:4px}
+  .foot{margin-top:40px;border-top:1px dashed var(--line);padding-top:16px;font-size:12px;color:var(--dim)}
+  .expand .exp-in .parts-used{font-size:11.5px;color:var(--dim)}
+  .no-legal{border:1px solid #4a3a1c;background:#140f06;border-radius:12px;padding:16px 18px;margin-top:10px}
+  .no-legal h3{margin:0 0 6px;color:var(--amber);font-size:14px}
+  .no-legal p{font-size:12.6px;color:var(--dim);margin:6px 0}
+  .kbd{color:var(--amber)}
+  @media(max-width:560px){.grid{grid-template-columns:1fr}.ctl-lbl{min-width:0;width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>BALAKRAM'S EMBEDDED &amp; IoT LAB <span class="blink">▓</span></h1>
+  <div class="sub">A build roadmap for your ESP32 / ESP32-S3 / Raspberry Pi 5 bench — every project mapped to parts you already own, with difficulty, what you learn, libraries and wiring. Inspired by the handheld "cyberdeck" aesthetic from <code>@esp32_tools</code>, but every build here is legal to operate in India.</div>
+  <div class="stats">
+    <div class="stat"><b>18</b> projects</div>
+    <div class="stat"><b>38</b> parts owned</div>
+    <div class="stat"><b>6</b> ESP32 boards</div>
+    <div class="stat"><b>4</b> displays</div>
+    <div class="stat"><b>1</b> capstone IoT system</div>
+  </div>
+</header>
+
+<!-- CONTROLS -->
+<div class="controls">
+  <div class="ctl-row" style="margin-bottom:8px">
+    <span class="ctl-lbl">Filter part</span>
+    <span class="chip part on" data-part="all">All parts</span>
+    <span class="chip part" data-part="esp32">ESP32 / S3</span>
+    <span class="chip part" data-part="pi">Pi 5</span>
+    <span class="chip part" data-part="tft">TFT / OLED</span>
+    <span class="chip part" data-part="nrf">nRF24L01</span>
+    <span class="chip part" data-part="rfid">RFID / fingerprint</span>
+    <span class="chip part" data-part="health">MAX30102</span>
+    <span class="chip part" data-part="temp">DS18B20 / RTC</span>
+    <span class="chip part" data-part="relay">Relay</span>
+    <span class="chip part" data-part="led">WS2812 LED</span>
+    <span class="chip part" data-part="uno">Uno / ATtiny</span>
+  </div>
+  <div class="ctl-row">
+    <span class="ctl-lbl">Difficulty</span>
+    <span class="chip diff on" data-diff="all">All</span>
+    <span class="chip diff" data-diff="1">● Beginner</span>
+    <span class="chip diff" data-diff="2">●● Intermediate</span>
+    <span class="chip diff" data-diff="3">●●● Advanced</span>
+    <input id="search" placeholder="search projects, e.g. clock, radio, door…">
+    <span class="count" id="count"></span>
+  </div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<!-- what I left out -->
+<h2>Not included — and why</h2>
+<div class="no-legal">
+  <h3>⚠ The jammer / deauther / brute-force builds from those reels</h3>
+  <p>Four of the five reels (<span class="kbd">Bluetooth Jammer</span>, <span class="kbd">BWifiKill deauther</span>, the <span class="kbd">hidden bag jammer</span>, and the <span class="kbd">brute-force passcode cyberdeck</span>) are wireless <em>attack</em> tools. Operating an RF jammer by a private person is banned in India (Indian Telegraph Act + WPC spectrum rules), and deauth / unauthorised-access tools fall under the IT Act, 2000. So I haven't included build steps for those.</p>
+  <p>They look amazing because of the <em>hardware</em>, not the attack — handheld case, TFT menu GUI, RF module, battery. Every bit of that skill is in the legal builds above: <b>Project 01</b> gives you the same cyberdeck + GUI, <b>Project 05</b> is the WiFi <em>analyzer</em> (passive scan, no deauth), and <b>Project 06</b> uses <em>both</em> your nRF24L01+PA+LNA modules the right way — as a real long-range radio link.</p>
+</div>
+
+<!-- gaps -->
+<h2>Parts worth adding (cheap, unblock a lot)</h2>
+<div class="note" id="gaps"></div>
+
+<div class="foot">
+  Tip: tap any card to expand wiring + libraries. Everything is self-contained — save this file or keep the artifact link. Parts and part numbers (No. 1–38) match your <code>parts-inventory</code> app. Built Dec 2026.
+</div>
+
+</div>
+
+<script>
+const P = [
+/* ---------- PLATFORM ---------- */
+{
+  id:"01", ico:"🛰️", title:"ESP32-S3 Handheld Cyberdeck (the base platform)", tag:"Platform",
+  diff:1, parts:["esp32","tft","led","uno"], keys:["cyberdeck","handheld","gui","menu","lopaka","base","portable"],
+  blurb:"The core device the whole bench revolves around: an ESP32-S3 driving a TFT with a scrollable menu GUI and tactile-button navigation, battery-powered. Every later project becomes an 'app' in its menu.",
+  mini:["ESP32-S3 (No.3)","2.0\" ILI9225 (No.14)","Tactile ×4 (No.37)","LiPo+TP4056 (27/28)"],
+  learn:["SPI display driving, framebuffers & UI redraw","Building a menu / state machine","Debounced button navigation","Battery power + charging basics"],
+  parts_used:"ESP32-S3 DevKit N16R8 (No.3) · 2.0\" SPI TFT ILI9225 (No.14) · 4× tactile switch (No.37) · TP4056 (No.27) · LiPo 3.7V (No.28) · male headers (No.34)",
+  libs:["<code>TFT_eSPI</code> (configure for ILI9225) or <code>LovyanGFX</code>","<code>Lopaka.app</code> to design the GUI visually (same tool the reels use)","<code>OneButton</code> for clean button handling"],
+  wire:["TFT: SPI — SCK→GPIO12, MOSI→GPIO11, CS→GPIO10, DC→GPIO9, RST→GPIO8, LED→3V3","4 buttons → any GPIO + GND, use <code>INPUT_PULLUP</code>","LiPo → TP4056 B+/B− ; TP4056 OUT → a 3.3V regulator / board VIN"],
+  warn:"Your TP4056 charges at 1A — that's 5C for the 200mAh LiPo (No.28) and unsafe. Swap to a ~500–1000mAh cell, or change the TP4056 R<sub>PROG</sub> resistor to limit current to ~100–200mA.",
+  level:"The S3's 8MB PSRAM lets you double-buffer the screen for flicker-free scrolling — the secret behind the smooth reel UIs."
+},
+{
+  id:"02", ico:"🖐️", title:"Touchscreen GUI trainer (Uno + 2.4\" shield)", tag:"Learning",
+  diff:1, parts:["uno","tft"], keys:["touch","uno","shield","calculator","game","gui"],
+  blurb:"Plug-and-go: the 2.4\" resistive touch shield drops straight onto the Uno. Perfect first GUI — build a touch calculator, a paint toy, or a simple tapping game without any wiring at all.",
+  mini:["Uno R3 (No.6)","2.4\" touch TFT (No.13)"],
+  learn:["Touch calibration (resistive)","Drawing buttons & hit-testing","No-breadboard rapid prototyping"],
+  parts_used:"Uno R3 (No.6) · 2.4\" touch TFT shield (No.13)",
+  libs:["<code>MCUFRIEND_kbv</code> (auto-detects most of these shields)","<code>Adafruit_GFX</code> + <code>Adafruit_TouchScreen</code>"],
+  wire:["None — it's a shield. Note which driver IC <code>MCUFRIEND_kbv</code> reports on boot, then set rotation."],
+  level:"Port your calculator UI to the ESP32-S3 cyberdeck (No.1) — same GFX code, bigger brain."
+},
+/* ---------- WIRELESS ---------- */
+{
+  id:"05", ico:"📶", title:"WiFi Environment Analyzer (legal 'wardriving')", tag:"Wireless",
+  diff:2, parts:["esp32","tft"], keys:["wifi","scan","analyzer","rssi","channel","wardriving","passive"],
+  blurb:"The legit cousin of the wardriving reel: a handheld that passively scans and lists nearby access points — SSID, channel, RSSI, encryption — and plots a live channel-congestion graph to find the clearest WiFi channel for your own router.",
+  mini:["ESP32 (No.2/4)","TFT or OLED","Passive scan only"],
+  learn:["<code>WiFi.scanNetworks()</code> + station mode","RSSI → bar/graph visualisation","Channel occupancy analysis"],
+  parts_used:"Any ESP32 (No.2, 4, 5) · 2.0\" TFT (No.14) or 1.3\" OLED (No.15)",
+  libs:["Core <code>WiFi.h</code> (scanning is built in)","<code>TFT_eSPI</code> / <code>U8g2</code> for the display"],
+  wire:["Just the display SPI/I2C to the ESP32 — the radio is on-chip."],
+  warn:"Keep it passive: listing APs and signal strength is fine. Do NOT add deauth/jam — that's the illegal part. This project is a network <em>analyzer</em>, like a WiFi app on your phone.",
+  level:"Log scans with GPS later, or push results over MQTT to the Pi 5 dashboard (No.18)."
+},
+{
+  id:"06", ico:"📡", title:"Long-range nRF24 radio link (uses BOTH PA+LNA modules)", tag:"Wireless",
+  diff:2, parts:["esp32","nrf","tft"], keys:["nrf24","radio","telemetry","remote","walkie","chat","link","long range"],
+  blurb:"This is how the nRF24L01+PA+LNA is meant to be used. Two ESP32 nodes form a reliable 2.4GHz point-to-point link: build a wireless remote control, a sensor-telemetry link, or a two-handheld text 'walkie' between you and a friend.",
+  mini:["2× nRF24L01+PA+LNA (No.22)","2× ESP32","OLED/TFT each"],
+  learn:["SPI radio config, channels, data pipes","Acknowledged packets & retries","Antenna / power basics (why PA+LNA + caps matter)"],
+  parts_used:"2× nRF24L01+PA+LNA (No.22) · 2× ESP32 (No.2/4/5) · OLED (No.15/16) per node",
+  libs:["<code>RF24</code> (TMRh20) — the standard","<code>RF24Network</code> if you grow past 2 nodes"],
+  wire:["nRF24: CE→GPIO4, CSN→GPIO5, SCK→18, MOSI→23, MISO→19, VCC→<b>3.3V</b>","PA+LNA modules are power-hungry on TX spikes — add a 10µF cap across VCC/GND at the module (or use an adapter board)."],
+  warn:"Stay on the 2.4GHz ISM band at normal power for point-to-point use. Don't repurpose this to flood/jam channels.",
+  level:"Make node A the cyberdeck (No.1) remote and node B a relay board (No.24) receiver = wireless switch over 100m+."
+},
+/* ---------- ACCESS / SECURITY (legit) ---------- */
+{
+  id:"07", ico:"🔐", title:"RFID + Fingerprint Access Control", tag:"Access",
+  diff:2, parts:["rfid","relay","tft","temp"], keys:["rfid","fingerprint","door","lock","access","as608","rc522","security"],
+  blurb:"A real two-factor door/box lock: tap your RFID card AND match a fingerprint to trigger the relay. OLED shows status, LED gives feedback, and every entry is time-stamped to SD.",
+  mini:["RC522 (No.21)","AS608 (No.17)","Relay (No.24)","OLED (No.15)"],
+  learn:["SPI (RC522) + UART (AS608) on one MCU","Enrolling & matching fingerprints","Relay-driven actuation + event logging"],
+  parts_used:"RC522 (No.21) · AS608 fingerprint (No.17) · 4ch relay (No.24) · 1.3\" OLED (No.15) · DS3231 RTC (No.23) · SD reader (No.25) · orange LED (No.36)",
+  libs:["<code>MFRC522</code> (RFID)","<code>Adafruit-Fingerprint-Sensor-Library</code> (AS608, use a HardwareSerial/UART)","<code>RTClib</code>, <code>SD</code>"],
+  wire:["RC522 → SPI (3.3V!) ; AS608 → UART (TX/RX cross) ; relay IN → GPIO (opto-isolated)","OLED + RTC share I2C (SDA/SCL); SD on the SPI bus with its own CS"],
+  warn:"If the relay switches mains voltage, that's lethal — only do mains switching inside a proper enclosure with correct gauge wire, or practise with a 5–12V load / lamp first.",
+  level:"Add the nRF24 link (No.6) so a second unit can unlock remotely, or log entries to the Pi 5 (No.18)."
+},
+{
+  id:"08", ico:"💳", title:"RFID Wallet / Attendance Logger", tag:"Access",
+  diff:1, parts:["rfid","temp"], keys:["rfid","attendance","log","card","rc522","tag","clone"],
+  blurb:"Simplest RFID build: scan cards/tags, show the UID, and log who tapped in with a timestamp to SD. Great for learning the RC522 before the full access system.",
+  mini:["RC522 (No.21)","RTC (No.23)","SD (No.25)"],
+  learn:["Reading UID + data blocks","Read/write your OWN tags","Timestamped CSV logging"],
+  parts_used:"RC522 (No.21) · DS3231 RTC (No.23) · SD reader (No.25) · OLED (No.16)",
+  libs:["<code>MFRC522</code>","<code>RTClib</code>, <code>SD</code>"],
+  wire:["RC522 SPI @3.3V; share SPI with SD (separate CS); RTC/OLED on I2C"],
+  level:"Only read/write tags you own. Turn it into a attendance board for your lab."
+},
+/* ---------- SENSORS / HEALTH ---------- */
+{
+  id:"09", ico:"❤️", title:"Handheld Pulse Oximeter & Heart-Rate Monitor", tag:"Health",
+  diff:2, parts:["health","tft","esp32"], keys:["max30102","spo2","heart rate","pulse","health","oximeter","ppg"],
+  blurb:"Finger-on-sensor vitals gadget: live PPG waveform, BPM and SpO₂ on the TFT. A genuinely useful handheld that looks every bit as sharp as the reel devices.",
+  mini:["MAX30102 (No.18)","TFT (No.14)","ESP32-S3 (No.3)"],
+  learn:["I2C sensor + FIFO reads","Signal processing (peak detect, moving average)","Real-time waveform plotting"],
+  parts_used:"MAX30102 (No.18) · 2.0\" TFT (No.14) · ESP32-S3 (No.3) · LiPo (No.28)",
+  libs:["<code>SparkFun MAX3010x</code> library (includes SpO₂/HR algorithms)","<code>TFT_eSPI</code> for the scope-style trace"],
+  wire:["MAX30102 → I2C (SDA/SCL, 3.3V) ; TFT → SPI"],
+  warn:"This is a hobby sensor, not a medical device — don't use its readings for diagnosis.",
+  level:"Log sessions to SD or stream BPM to the Pi 5 Grafana dashboard (No.18)."
+},
+{
+  id:"10", ico:"🌡️", title:"Dual-Probe Logging Thermometer", tag:"Sensors",
+  diff:1, parts:["temp","tft"], keys:["ds18b20","temperature","logger","thermometer","probe","data"],
+  blurb:"You have two DS18B20s — use both on one data line and compare temps (e.g. fridge vs room, inlet vs outlet). Live OLED readout + timestamped SD log you can graph later.",
+  mini:["2× DS18B20 (No.19/20)","OLED (No.16)","SD (No.25)","RTC (No.23)"],
+  learn:["1-Wire bus + addressing multiple sensors","CSV data logging","Basic data viz"],
+  parts_used:"DS18B20 ×2 (No.19, 20) · 0.91\" OLED (No.16) · SD reader (No.25) · DS3231 RTC (No.23)",
+  libs:["<code>OneWire</code> + <code>DallasTemperature</code>","<code>RTClib</code>, <code>SD</code>"],
+  wire:["Both DS18B20 data pins on ONE GPIO with a single 4.7kΩ pull-up to 3.3V (need a resistor — see gaps)","OLED+RTC on I2C; SD on SPI"],
+  level:"Publish to MQTT → the Pi 5 stack (No.18) for live Grafana temperature charts."
+},
+{
+  id:"11", ico:"⏰", title:"NTP Desk Clock + Mini Weather Station", tag:"Sensors",
+  diff:1, parts:["temp","tft","esp32"], keys:["clock","rtc","ntp","weather","time","desk","ds3231"],
+  blurb:"A polished desk clock: DS3231 keeps accurate time (battery-backed via your CR2032), ESP32 syncs from NTP over WiFi and pulls your city's weather, DS18B20 shows room temp. Big, clean TFT face.",
+  mini:["DS3231 (No.23)","CR2032 (No.29)","ESP32","TFT/OLED"],
+  learn:["RTC + NTP time sync","Calling a weather API (JSON parse)","Clean typographic UI layout"],
+  parts_used:"DS3231 (No.23) · CR2032 (No.29) · any ESP32 · 2.0\" TFT (No.14) · DS18B20 (No.19)",
+  libs:["<code>RTClib</code>, <code>WiFi</code>, <code>HTTPClient</code>, <code>ArduinoJson</code>","<code>TFT_eSPI</code>"],
+  wire:["DS3231 → I2C, drop the CR2032 (No.29) into its holder for backup","DS18B20 on a GPIO with 4.7kΩ pull-up"],
+  level:"Add WS2812 (No.26) as an ambient 'weather glow' — blue when cold, amber when hot."
+},
+/* ---------- IoT / HOME ---------- */
+{
+  id:"12", ico:"💡", title:"WS2812 IoT Notifier / Ambient Light", tag:"IoT",
+  diff:1, parts:["led","esp32"], keys:["ws2812","neopixel","rgb","led","notifier","ambient","mqtt","light"],
+  blurb:"Web/MQTT-controlled RGB light: change colour from your phone, or pulse on events — new email, CI build done, doorbell, high temperature. Two modules = two status indicators.",
+  mini:["2× WS2812 (No.26)","ESP32"],
+  learn:["Addressable LED timing","Hosting a web UI on the ESP32","MQTT pub/sub basics"],
+  parts_used:"2× CJMCU WS2812 (No.26) · any ESP32",
+  libs:["<code>FastLED</code> or <code>Adafruit_NeoPixel</code>","<code>PubSubClient</code> (MQTT) / <code>WebServer</code>"],
+  wire:["WS2812 DIN → GPIO (a 330Ω series resistor on DIN is recommended), VCC 5V, common GND"],
+  level:"Subscribe it to Home Assistant on the Pi 5 (No.18) for real notifications."
+},
+{
+  id:"13", ico:"🔌", title:"IoT Smart Relay / Web Switch", tag:"IoT",
+  diff:2, parts:["relay","esp32"], keys:["relay","smart","switch","home assistant","iot","automation","web"],
+  blurb:"Turn appliances on/off from a web page or Home Assistant. Four channels = four controllable loads, with optional schedule/timer and temperature-trigger automation.",
+  mini:["4ch relay (No.24)","ESP32"],
+  learn:["GPIO → opto-isolated relay driving","REST/web control & scheduling","Integrating with Home Assistant"],
+  parts_used:"4-channel relay (No.24) · any ESP32",
+  libs:["<code>WebServer</code> / <code>ESPAsyncWebServer</code>","<code>Home Assistant</code> via MQTT or ESPHome"],
+  wire:["Relay IN1–4 → GPIOs; power the relay board from 5V; keep logic grounds common"],
+  warn:"Switching 230V mains is dangerous. Learn/prototype with low-voltage loads (LED strip, 12V fan) first; only do mains in a sealed box with proper wiring, ideally after reading up on isolation.",
+  level:"Flash it with <code>ESPHome</code> and it appears in Home Assistant on the Pi 5 automatically."
+},
+/* ---------- RASPBERRY PI 5 ---------- */
+{
+  id:"14", ico:"🛡️", title:"Pi 5 Pi-hole — network-wide ad blocker", tag:"Pi 5",
+  diff:1, parts:["pi"], keys:["pihole","dns","adblock","network","pi","server"],
+  blurb:"Easiest high-value Pi win: run Pi-hole as your home DNS and block ads/trackers for every device on the network. Your Pi 5 kit (power, SD, case, cooler) has everything needed.",
+  mini:["Pi 5 (No.1)","microSD (No.9)","27W PSU (No.8)"],
+  learn:["Headless Pi setup (Raspberry Pi Imager)","DNS + DHCP basics","Running a 24/7 service"],
+  parts_used:"Raspberry Pi 5 kit (No.1, 8, 9, 10) · Active Cooler (No.12)",
+  libs:["<code>Raspberry Pi OS Lite</code>","<code>Pi-hole</code> one-line installer","(optional) <code>Unbound</code> for recursive DNS"],
+  wire:["None — it's software. Point your router's DNS at the Pi's IP."],
+  level:"Stack it with the full IoT hub (No.18) on the same Pi."
+},
+{
+  id:"15", ico:"🏠", title:"Pi 5 Home Assistant + MQTT hub", tag:"Pi 5",
+  diff:2, parts:["pi","esp32"], keys:["home assistant","mqtt","hub","iot","automation","pi","broker"],
+  blurb:"The brain of your IoT bench: Home Assistant + a Mosquitto MQTT broker on the Pi 5, collecting data from every ESP32 node and giving you dashboards, automations and phone control.",
+  mini:["Pi 5 (No.1)","All ESP32 nodes"],
+  learn:["MQTT broker setup","Home Assistant entities & automations","ESPHome for painless ESP32 integration"],
+  parts_used:"Raspberry Pi 5 (No.1) + any ESP32 sensor/relay nodes",
+  libs:["<code>Home Assistant OS</code> or Docker","<code>Mosquitto</code> broker","<code>ESPHome</code>"],
+  wire:["Network only — ESP32 nodes publish to the Pi's MQTT broker over WiFi."],
+  level:"This is the backbone for the capstone (No.18)."
+},
+{
+  id:"16", ico:"📊", title:"Pi 5 Grafana + InfluxDB dashboard", tag:"Pi 5",
+  diff:2, parts:["pi","temp","health"], keys:["grafana","influxdb","dashboard","metrics","charts","pi","timeseries"],
+  blurb:"Turn all those sensor streams into beautiful live charts. InfluxDB stores time-series data, Grafana draws the dashboards — temperature history, heart-rate sessions, WiFi scans, anything.",
+  mini:["Pi 5 (No.1)","Sensor nodes"],
+  learn:["Time-series databases","Grafana panels & queries","Piping MQTT → InfluxDB (Telegraf)"],
+  parts_used:"Raspberry Pi 5 (No.1) + data from No.9/10/11 nodes",
+  libs:["<code>InfluxDB</code>, <code>Grafana</code>, <code>Telegraf</code> (all via Docker)"],
+  wire:["Software only."],
+  level:"Pin the DS18B20 logger (No.10) and oximeter (No.9) feeds here first."
+},
+{
+  id:"17", ico:"🎮", title:"Pi 5 Retro Console / Personal NAS", tag:"Pi 5",
+  diff:1, parts:["pi"], keys:["retro","emulation","game","nas","storage","media","pi","retropie"],
+  blurb:"Two fun weekend Pi builds: a retro game emulator (RetroPie/Batocera) with a controller, or a tiny personal cloud / NAS using the SD reader module for extra storage.",
+  mini:["Pi 5 (No.1)","SD reader (No.25)"],
+  learn:["Image-flashing & emulator config","Samba/NextcloudPi file sharing"],
+  parts_used:"Raspberry Pi 5 (No.1) · microSD card reader (No.25) for extra storage",
+  libs:["<code>RetroPie</code> / <code>Batocera</code>","<code>Samba</code> or <code>Nextcloud</code>"],
+  wire:["HDMI (No.11) to a TV for the console; USB controller."],
+  level:"Keep it on a separate SD so it doesn't clash with your server builds."
+},
+/* ---------- LEARNING ---------- */
+{
+  id:"03", ico:"🐜", title:"ATtiny85 USB Macro Pad / Blink Lab", tag:"Learning",
+  diff:2, parts:["uno","led"], keys:["attiny85","digispark","macro","usb","hid","tiny","blink"],
+  blurb:"The tiny board teaches constraints. Flash it as a USB macro key (types a text expansion / shortcut when plugged in) using Digispark/V-USB, or use it as a minimalist PWM + LED trainer.",
+  mini:["ATtiny85 (No.7)","LEDs (No.36)"],
+  learn:["Programming an AVR with tiny flash/RAM","V-USB / Digispark HID basics","PWM on a bare MCU"],
+  parts_used:"ATtiny85 USB board (No.7) · orange LEDs (No.36) · switches (No.37)",
+  libs:["<code>Digispark (ATtiny)</code> core in Arduino IDE","<code>DigiKeyboard</code> for HID"],
+  wire:["On-board USB; LEDs via a current-limiting resistor (see gaps)."],
+  warn:"HID macro pads that type YOUR shortcuts are fine. Don't build 'auto-type attack' payloads against machines that aren't yours.",
+  level:"Make a 2-button 'copy/paste + mute' pad for your desk."
+},
+{
+  id:"04", ico:"🔧", title:"Flashing the bare ESP-WROOM-32 modules (v1.1)", tag:"Learning",
+  diff:3, parts:["esp32"], keys:["wroom","module","flash","ftdi","uart","bare","solder","bootloader"],
+  blurb:"You have 3× bare 'ESP WROOM 32 MCU module v1.1' — these aren't dev boards; they're the raw modules with no USB. Learn to break them out and flash them: the gateway to building your own custom PCBs.",
+  mini:["WROOM-32 module ×3 (No.2)","USB-UART (needed)","headers (No.34)"],
+  learn:["ESP32 boot pins (GPIO0, EN) & flashing sequence","Soldering castellated modules / using a jig","Minimal support circuit (caps, pull-ups)"],
+  parts_used:"ESP-WROOM-32 module v1.1 (No.2) · male headers (No.34) · USB-to-serial adapter (NOT owned — see gaps)",
+  libs:["<code>esptool</code> / Arduino ESP32 core"],
+  wire:["USB-UART TX→RX0, RX→TX0, GND→GND, 3.3V→3V3","Hold GPIO0→GND + pulse EN→GND to enter download mode","Add 10µF on EN, 0.1µF on 3V3"],
+  warn:"These bare modules need a USB-to-TTL adapter (CP2102/CH340) to program — your dev boards (No.3/4) have USB built in, these don't.",
+  level:"Once flashed, they're your cheapest nodes for the sensor mesh (No.18)."
+},
+/* ---------- CAPSTONE ---------- */
+{
+  id:"18", ico:"🧠", title:"CAPSTONE — Home IoT Mesh (ties it all together)", tag:"Capstone",
+  diff:3, parts:["pi","esp32","nrf","temp","health","relay","led","rfid"],
+  keys:["capstone","iot","system","mesh","home","everything","integration","dashboard"],
+  blurb:"The full system the maker channels hint at: several ESP32 nodes (temperature, access control, health, relays, status lights) all reporting into a Raspberry Pi 5 running Home Assistant + MQTT + Grafana. One dashboard, your whole lab, real automations.",
+  mini:["Pi 5 (No.1)","Multiple ESP32","All sensors","nRF24 or WiFi"],
+  learn:["System architecture across MCUs + a server","MQTT topic design & reliability","End-to-end: sensor → broker → DB → dashboard → automation"],
+  parts_used:"Pi 5 (No.1) hub + ESP32 nodes (No.2/3/4/5) + DS18B20 (No.19/20) + MAX30102 (No.18) + relay (No.24) + WS2812 (No.26) + RC522/AS608 (No.21/17) + nRF24 (No.22) for off-WiFi nodes",
+  libs:["Pi: <code>Home Assistant</code>, <code>Mosquitto</code>, <code>InfluxDB</code>, <code>Grafana</code>","Nodes: <code>ESPHome</code> / <code>PubSubClient</code>"],
+  wire:["WiFi nodes → MQTT on the Pi directly.","Far/no-WiFi nodes → nRF24 link (No.6) to one ESP32 'gateway' that bridges to MQTT."],
+  level:"Add rules: if DS18B20 > 32°C → relay fan ON + WS2812 red; RFID tap → unlock + log to Grafana. That's a real IoT system."
+},
+];
+
+const GAPS = [
+  ["Breadboard (half/full)","You own jumpers but no breadboard — essential for prototyping almost everything above."],
+  ["Resistor assortment (esp. 220–330Ω, 4.7kΩ, 10kΩ)","Needed for LEDs (No.36), DS18B20 1-Wire pull-ups, WS2812 data line, button pull-ups."],
+  ["USB-to-TTL adapter (CP2102 / CH340)","Required to flash your 3 bare WROOM-32 modules (No.2) — Project 04."],
+  ["A sensible LiPo (500–1000mAh)","Your 200mAh cell (No.28) is too small to safely charge at the TP4056's 1A — Project 01."],
+  ["Small passive buzzer + a few 10µF/100nF caps","Buzzer for access-control feedback; caps to stabilise the nRF24 PA+LNA (No.22) on TX."],
+];
+
+/* ---- render ---- */
+const grid=document.getElementById("grid");
+P.sort((a,b)=>a.id.localeCompare(b.id));
+const dcl=["","d1","d2","d3"], dtx=["","●","●●","●●●"];
+P.forEach(p=>{
+  const el=document.createElement("div");
+  el.className="card"; el.dataset.diff=p.diff; el.dataset.parts=p.parts.join(" ");
+  el.dataset.text=(p.title+" "+p.blurb+" "+p.keys.join(" ")+" "+p.tag).toLowerCase();
+  el.innerHTML=`
+    <div class="card-top">
+      <div class="card-h">
+        <div class="ico">${p.ico}</div>
+        <div class="tt"><div class="tag">${p.id} · ${p.tag}</div><h3>${p.title}</h3></div>
+        <div class="pill ${dcl[p.diff]}">${dtx[p.diff]}</div>
+      </div>
+      <div class="blurb">${p.blurb}</div>
+      <div class="mini">${p.mini.map(m=>`<span>${m}</span>`).join("")}</div>
+    </div>
+    <div class="expand"><div class="exp-in">
+      <h4>What you learn</h4><ul>${p.learn.map(x=>`<li>${x}</li>`).join("")}</ul>
+      <h4>Parts used</h4><p class="parts-used">${p.parts_used}</p>
+      <h4>Libraries / software</h4><ul>${p.libs.map(x=>`<li>${x}</li>`).join("")}</ul>
+      <h4>Wiring highlights</h4><ul>${p.wire.map(x=>`<li>${x}</li>`).join("")}</ul>
+      ${p.warn?`<div class="warnbox">⚠ ${p.warn}</div>`:""}
+      <h4>Level up</h4><div class="lvl">${p.level}</div>
+    </div></div>`;
+  el.querySelector(".card-top").addEventListener("click",()=>el.classList.toggle("open"));
+  grid.appendChild(el);
+});
+
+/* gaps */
+document.getElementById("gaps").innerHTML =
+  "<ul style='padding-left:17px;margin:0'>"+GAPS.map(g=>`<li style="margin:5px 0"><b style="color:var(--txt)">${g[0]}</b> — ${g[1]}</li>`).join("")+"</ul>";
+
+/* filters */
+let fPart="all", fDiff="all", fText="";
+const cards=[...document.querySelectorAll(".card")];
+function apply(){
+  let n=0;
+  cards.forEach(c=>{
+    const okP = fPart==="all" || c.dataset.parts.split(" ").includes(fPart);
+    const okD = fDiff==="all" || c.dataset.diff===fDiff;
+    const okT = !fText || c.dataset.text.includes(fText);
+    const show = okP&&okD&&okT;
+    c.classList.toggle("hide",!show); if(show)n++;
+  });
+  document.getElementById("count").textContent = n+" / "+cards.length+" shown";
+}
+document.querySelectorAll(".chip.part").forEach(c=>c.addEventListener("click",()=>{
+  document.querySelectorAll(".chip.part").forEach(x=>x.classList.remove("on"));
+  c.classList.add("on"); fPart=c.dataset.part; apply();
+}));
+document.querySelectorAll(".chip.diff").forEach(c=>c.addEventListener("click",()=>{
+  document.querySelectorAll(".chip.diff").forEach(x=>x.classList.remove("on"));
+  c.classList.add("on"); fDiff=c.dataset.diff; apply();
+}));
+document.getElementById("search").addEventListener("input",e=>{fText=e.target.value.toLowerCase().trim();apply();});
+apply();
+</script>
+</body>
+</html>
